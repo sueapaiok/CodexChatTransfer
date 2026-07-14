@@ -1,0 +1,83 @@
+name: Codex Chat Transfer Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Release version, for example 0.6.1
+        required: true
+        type: string
+      notes:
+        description: Release notes shown in the updater
+        required: false
+        type: string
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+
+      - name: Publish app
+        shell: pwsh
+        run: >
+          dotnet publish .\tools\CodexChatTransferWpf\CodexChatTransferWpf.csproj
+          -c Release
+          -r win-x64
+          --self-contained true
+          -o .\tools\CodexChatTransferWpf\publish\win-x64-self-contained
+          --nologo
+
+      - name: Build release assets
+        shell: pwsh
+        run: |
+          $version = '${{ inputs.version }}'
+          $tagName = "v$version"
+          $releaseRoot = ".\tools\release-$version"
+          $stagingRoot = Join-Path $releaseRoot 'package'
+          New-Item -ItemType Directory -Path $stagingRoot -Force | Out-Null
+
+          Copy-Item -Force .\tools\CodexChatTransferWpf\publish\win-x64-self-contained\CodexChatTransferWpf.exe (Join-Path $stagingRoot 'CodexChatTransfer.exe')
+          Copy-Item -Force .\tools\CodexChatTransfer.Cli.ps1 (Join-Path $stagingRoot 'CodexChatTransfer.Cli.ps1')
+          Copy-Item -Force .\tools\CodexChatTransfer.psm1 (Join-Path $stagingRoot 'CodexChatTransfer.psm1')
+          Copy-Item -Force .\tools\CodexChatTransfer.update.example.json (Join-Path $stagingRoot 'CodexChatTransfer.update.example.json')
+
+          $zipPath = Join-Path $releaseRoot "CodexChatTransfer-$version.zip"
+          Compress-Archive -Path (Join-Path $stagingRoot '*') -DestinationPath $zipPath -Force
+          $sha256 = (Get-FileHash -Algorithm SHA256 -LiteralPath $zipPath).Hash.ToLowerInvariant()
+          $repo = '${{ github.repository }}'
+          $latest = [pscustomobject]@{
+            version = $version
+            url = "https://github.com/$repo/releases/download/$tagName/CodexChatTransfer-$version.zip"
+            notes = '${{ inputs.notes }}'
+            sha256 = $sha256
+          }
+          $latest | ConvertTo-Json -Depth 5 | Set-Content -Encoding UTF8 (Join-Path $releaseRoot 'latest.json')
+
+          "TAG_NAME=$tagName" | Out-File -FilePath $env:GITHUB_ENV -Append
+          "ZIP_PATH=$zipPath" | Out-File -FilePath $env:GITHUB_ENV -Append
+          "LATEST_PATH=$(Join-Path $releaseRoot 'latest.json')" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+      - name: Create or update GitHub release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $notes = '${{ inputs.notes }}'
+          gh release view $env:TAG_NAME 2>$null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $env:TAG_NAME $env:ZIP_PATH $env:LATEST_PATH --title $env:TAG_NAME --notes $notes
+          }
+          else {
+            gh release upload $env:TAG_NAME $env:ZIP_PATH $env:LATEST_PATH --clobber
+          }
