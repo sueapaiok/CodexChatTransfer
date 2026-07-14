@@ -17,7 +17,7 @@ namespace CodexChatTransferWpf;
 
 public partial class MainWindow : Window
 {
-    private const string AppVersion = "0.6.0";
+    private const string AppVersion = "0.1.1";
     private readonly ObservableCollection<ThreadEntry> _visibleThreads = [];
     private readonly List<ThreadEntry> _allThreads = [];
     private readonly string _toolsDir;

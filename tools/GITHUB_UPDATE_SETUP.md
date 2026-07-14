@@ -33,8 +33,8 @@ latest.json
 
 ```json
 {
-  "version": "0.6.1",
-  "url": "https://github.com/sueapaiok/CodexChatTransfer/releases/download/v0.6.1/CodexChatTransfer-0.6.1.zip",
+  "version": "0.1.2",
+  "url": "https://github.com/sueapaiok/CodexChatTransfer/releases/download/v0.1.2/CodexChatTransfer-0.1.2.zip",
   "notes": "Release notes shown in the updater.",
   "sha256": "zip-sha256-hash"
 }
@@ -58,7 +58,7 @@ To publish a release:
 2. Go to `Actions`.
 3. Select `Codex Chat Transfer Release`.
 4. Click `Run workflow`.
-5. Enter a version like `0.6.1`.
+5. Enter a version like `0.1.2`.
 6. Enter release notes.
 7. Run it.
 
@@ -69,19 +69,19 @@ The workflow builds the app, creates the zip, creates `latest.json`, and uploads
 Run:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\tools\Build-CodexChatTransferGitHubRelease.ps1 -Version 0.6.1 -Owner OWNER -Repo REPO -Notes "Release notes"
+powershell -ExecutionPolicy Bypass -File .\tools\Build-CodexChatTransferGitHubRelease.ps1 -Version 0.1.2 -Owner OWNER -Repo REPO -Notes "Release notes"
 ```
 
 Upload the generated files from:
 
 ```text
-tools\release-0.6.1\
+tools\release-0.1.2\
 ```
 
 to a GitHub release tagged:
 
 ```text
-v0.6.1
+v0.1.2
 ```
 
 ## Update behavior
