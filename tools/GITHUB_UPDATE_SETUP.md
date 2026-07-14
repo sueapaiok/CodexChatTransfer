@@ -8,15 +8,15 @@ Put this file next to `CodexChatTransfer.exe`:
 
 ```json
 {
-  "updateUrl": "https://github.com/OWNER/REPO/releases/latest/download/latest.json"
+  "updateUrl": "https://github.com/sueapaiok/CodexChatTransfer/releases/latest/download/latest.json"
 }
 ```
 
-Replace `OWNER/REPO` with your GitHub repository, for example:
+Use your GitHub repository:
 
 ```json
 {
-  "updateUrl": "https://github.com/nowsee/codex-chat-transfer/releases/latest/download/latest.json"
+  "updateUrl": "https://github.com/sueapaiok/CodexChatTransfer/releases/latest/download/latest.json"
 }
 ```
 
@@ -34,7 +34,7 @@ latest.json
 ```json
 {
   "version": "0.6.1",
-  "url": "https://github.com/OWNER/REPO/releases/download/v0.6.1/CodexChatTransfer-0.6.1.zip",
+  "url": "https://github.com/sueapaiok/CodexChatTransfer/releases/download/v0.6.1/CodexChatTransfer-0.6.1.zip",
   "notes": "Release notes shown in the updater.",
   "sha256": "zip-sha256-hash"
 }

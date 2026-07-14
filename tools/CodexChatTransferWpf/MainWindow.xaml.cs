@@ -365,7 +365,7 @@ public partial class MainWindow : Window
         {
             var template = new UpdateConfig
             {
-                UpdateUrl = "https://github.com/OWNER/REPO/releases/latest/download/latest.json"
+                UpdateUrl = "https://github.com/sueapaiok/CodexChatTransfer/releases/latest/download/latest.json"
             };
             await File.WriteAllTextAsync(configPath, JsonSerializer.Serialize(template, new JsonSerializerOptions { WriteIndented = true }), Encoding.UTF8);
             ShowInfo($"Update config was created.\r\nEdit this file and set your update URL:\r\n\r\n{configPath}");
